@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://raw.soteria.rip/14c633e20bbf2488747cbd560cba5d6d"))()
+loadstring(game:HttpGet("https://api.jnkie.com/api/v1/loaders/public/61067fc3ebe5b8ac841f9d7b6d153159c4e2fe7d5d6c37f4feb10e112865b639/download"))()
