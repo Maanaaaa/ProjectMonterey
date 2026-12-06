@@ -8,14 +8,15 @@ local library = {
 
 local pallet = {
     font = Font.new('rbxassetid://12187365364'),
+    gradientTop = Color3.fromHSV(0.258, 0.869, 0.53), --Color3.fromRGB(70, 42, 84),
+    gradientBottom = Color3.fromHSV(0.427, 0.4319, 0.673) --Color3.fromRGB(46, 38, 70),
 }
 library.pallet = pallet
 
-function pallet.fontFace(weight)
-    local fontFace = pallet.font
-    fontFace.Weight = Enum.FontWeight[weight or 'Regular']
-    return fontFace
-end
+local elements = { -- i don't see any other optimized way of doing themes
+    uiGradients = {}
+}
+library.elements = elements
 
 local oldgetcustomasset = getcustomasset
 local getcustomasset = function(asset)
@@ -102,15 +103,17 @@ local function addCorner(obj, radius, topLeft, topRight, bottomLeft, bottomRight
     return corner
 end
 
-local function addGradient(obj, color, rotation, enabled)
+local function addGradient(obj, color, rotation, enabled, customizable)
 	if not obj then return end
 	local gradient = Instance.new('UIGradient', obj)
 	gradient.Rotation = rotation or 90
 	gradient.Enabled = enabled ~= nil and enabled or true
 	gradient.Color = color or ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+        ColorSequenceKeypoint.new(0, pallet.gradientTop),
+        ColorSequenceKeypoint.new(1, pallet.gradientBottom)
     })
+    gradient:SetAttribute('Customizable', customizable == nil and false or customizable)
+    table.insert(elements.uiGradients, gradient)
 
 	return gradient
 end
@@ -393,6 +396,24 @@ function library:getTextSize(text, fontFace, textSize)
     return textService:GetTextBoundsAsync(textBoundsParams)
 end
 
+-- // pallet part
+function pallet.fontFace(weight)
+    local fontFace = pallet.font
+    fontFace.Weight = Enum.FontWeight[weight or 'Regular']
+    return fontFace
+end
+
+function pallet:refreshGradients()
+    for _, gradient in next, library.elements.uiGradients do
+        if gradient:GetAttribute('Customizable') then
+            gradient.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, pallet.gradientTop),
+                ColorSequenceKeypoint.new(1, pallet.gradientBottom)
+            })
+        end
+    end
+end
+
 function library:CreateWindow(title)
     local windowapi = {
         Name = title,
@@ -406,7 +427,7 @@ function library:CreateWindow(title)
     window.BackgroundTransparency = 1
     window.BorderSizePixel = 0
     window.Size = UDim2.fromOffset(900, 454)--UDim2.fromScale(0.532999992, 0.481999993)
-    window.Position = UDim2.fromOffset(10, 100)--200UDim2.new(-window.Size.X.Scale / 2, screenGui.AbsoluteSize.X / 2, -window.Size.Y.Scale / 2, screenGui.AbsoluteSize.Y / 2)
+    window.Position = UDim2.new(-window.Size.X.Scale / 2, screenGui.AbsoluteSize.X / 2, -window.Size.Y.Scale / 2, screenGui.AbsoluteSize.Y / 2)
     window.Visible = false
     addCorner(window, UDim.new(0, 11))
     addStroke(window, Color3.fromRGB(), 2)
@@ -456,13 +477,6 @@ function library:CreateWindow(title)
     yellowButton.icon.Position = UDim2.fromOffset(2, 5)
     yellowButton.icon.Size = UDim2.fromOffset(8, 2)
     yellowButton.icon.Image = getcustomasset('ProjectMonterey/Assets/Gui/TrafficLight/Hide.png')
-    --[[
-    local grayButton = redButton:Clone() --greenButton, TextButton
-    grayButton.Parent = trafficLight
-    grayButton.BackgroundColor3 = Color3.fromRGB(91, 87, 95)--Color3.fromRGB(93, 201, 66)
-    grayButton.Position = UDim2.fromOffset(60, 18)
-    grayButton.icon:Destroy()
-    ]]
     local grayButton = Instance.new('TextLabel', trafficLight)
     grayButton.BackgroundColor3 = Color3.fromRGB(91, 87, 95)--Color3.fromRGB(93, 201, 66)
     grayButton.BorderSizePixel = 0
@@ -480,7 +494,9 @@ function library:CreateWindow(title)
     local gradient = addGradient(
         leftBar,
         ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 42, 84)), ColorSequenceKeypoint.new(1, Color3.fromRGB(46, 38, 70))},
-        90
+        90,
+        true,
+        true
     )
     local container = Instance.new('ScrollingFrame', leftBar)
     container.Name = 'container'
@@ -999,7 +1015,7 @@ function library:CreateWindow(title)
             function tabapi:CreateToggle(args)
                 local name = args.Name
                 local enabled = args.Enabled or false
-                local shortDescription = args.ShortDescription
+                local shortDescription = args.ShortDescription or ''
                 local longDescription = args.LongDescription or shortDescription
                 local icon = args.Icon
                 local iconSize = args.IconSize
@@ -1081,7 +1097,8 @@ function library:CreateWindow(title)
                 toggle.Image = getcustomasset('ProjectMonterey/Assets/Gui/CheckMark.png')
                 toggle.ImageTransparency = 1
                 addCorner(toggle, UDim.new(0, 4))
-                local gradient = addGradient(toggle,
+                local gradient = addGradient(
+                    toggle,
                     ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(68, 63, 73)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(79, 74, 83)), ColorSequenceKeypoint.new(1, Color3.fromRGB(97, 92, 100))},
                     90
                 )
@@ -1201,7 +1218,8 @@ function library:CreateWindow(title)
                     toggle.Image = getcustomasset('ProjectMonterey/Assets/Gui/CheckMark.png')
                     toggle.ImageTransparency = 1
                     addCorner(toggle, UDim.new(0, 4))
-                    local gradient = addGradient(toggle,
+                    local gradient = addGradient(
+                        toggle,
                         ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(68, 63, 73)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(79, 74, 83)), ColorSequenceKeypoint.new(1, Color3.fromRGB(97, 92, 100))},
                         90
                     )
@@ -1320,7 +1338,8 @@ function library:CreateWindow(title)
                     arrowsHolder.Position = UDim2.new(1, -18, 0, 2)
                     arrowsHolder.Size = UDim2.fromOffset(16, 16)
                     addCorner(arrowsHolder, UDim.new(0, 4))
-                    local gradient = addGradient(arrowsHolder,
+                    local gradient = addGradient(
+                        arrowsHolder,
                         ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(23, 104, 229)), ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 93, 205))},
                         90
                     )
@@ -1353,7 +1372,8 @@ function library:CreateWindow(title)
                     optionsHolder.Visible = false
                     addCorner(optionsHolder, UDim.new(0, 6))
                     addStroke(optionsHolder, Color3.fromRGB(), 2)
-                    local gradient = addGradient(optionsHolder,
+                    local gradient = addGradient(
+                        optionsHolder,
                         ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(56, 50, 64)), ColorSequenceKeypoint.new(1, Color3.fromRGB(47, 41, 55))},
                         90
                     )
@@ -1423,7 +1443,8 @@ function library:CreateWindow(title)
                         holder.Size = UDim2.new(1, -8, 0, 22)
                         holder.LayoutOrder = #dropdownapi.Options
                         addCorner(holder, UDim.new(0, 4))
-                        local gradient = addGradient(holder,
+                        local gradient = addGradient(
+                            holder,
                             ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(29, 96, 203)), ColorSequenceKeypoint.new(1, Color3.fromRGB(27, 94, 200))},
                             90,
                             false
@@ -1453,7 +1474,7 @@ function library:CreateWindow(title)
                         table.insert(dropdownapi.Options, {
                             name = name,
                             holder = holder,
-                            gradient = addGradient,
+                            gradient = gradient,
                             checkMark = checkMark,
                             text = text,
                             button = button
@@ -1707,6 +1728,7 @@ function library:CreateWindow(title)
                         RawColors = rawColors,
                         Dropdown = dropdown
                     }
+                    table.insert(toggleapi.Options, colorpickerapi)
 
                     local customColorBox, customaddStroke
                     for _, option in next, dropdown.Options do
@@ -1848,18 +1870,23 @@ function library:CreateWindow(title)
                         colorBox.BackgroundColor3 = value
                         local h, s, v = value:ToHSV()
                         addStroke.Color = Color3.fromHSV(h, s - 0.2, v)
+
+                        task.spawn(function()
+                            colorpickerapi.Callback(value)
+                        end)
                     end
 
                     function colorpickerapi:Save(data)
+                        local h, s, v = colorpickerapi.Value:ToHSV()
                         data[colorpickerapi.Name] = {
-                            Value = colorpickerapi.Value
+                            Value = {h, s, v}
                         }
                     end
 
                     function colorpickerapi:Load(data)
                         local value = data.Value
                         if value then
-                            local h, s, v = value:ToHSV()
+                            local h, s, v = value[1], value[2], value[3]
                             colorpickerapi:Set(h, s, v, true)
                         end
                     end
@@ -1884,14 +1911,14 @@ function library:CreateWindow(title)
                         h = h * math.pi * 2
                         h = Vector2.new(-math.cos(h) / 2 * s, math.sin(h) / 2 * s)
                         picker.Position = UDim2.fromScale(0.5 + h.X, 0.5 + h.Y)
-                        picker.Position = UDim2.fromScale(0, 1 - v)
+                        knob.Position = UDim2.new(v, -4, 0, -3)
                         customColorBox.BackgroundColor3 = value
                         customaddStroke.Color = Color3.fromHSV(h, s - 0.2, v)
                         colorBox.BackgroundColor3 = value
                         addStroke.Color = Color3.fromHSV(h, s - 0.2, v)
                         currentColor.BackgroundColor3 = value
                         gradient.Color = ColorSequence.new{
-                            ColorSequenceKeypoint.new(0, value),
+                            ColorSequenceKeypoint.new(0, Color3.fromHSV(h, s, 1)),
                             ColorSequenceKeypoint.new(1, Color3.new(0, 0, 0))
                         }
 
@@ -1900,6 +1927,10 @@ function library:CreateWindow(title)
                                 dropdown:Set(option.name, load)
                             end
                         end
+
+                        task.spawn(function()
+                            colorpickerapi.Callback(value)
+                        end)
                     end
 
                     local function move(wheelCenter)
@@ -1916,7 +1947,7 @@ function library:CreateWindow(title)
                         addStroke.Color = Color3.fromHSV(h, s - 0.2, v)
                         currentColor.BackgroundColor3 = value
                         gradient.Color = ColorSequence.new{
-                            ColorSequenceKeypoint.new(0, value),
+                            ColorSequenceKeypoint.new(0, Color3.fromHSV(h, s, 1)),
                             ColorSequenceKeypoint.new(1, Color3.new(0, 0, 0))
                         }
 
@@ -1938,7 +1969,7 @@ function library:CreateWindow(title)
                         addStroke.Color = Color3.fromHSV(h, s - 0.2, 1 - v)
                         currentColor.BackgroundColor3 = value
                         gradient.Color = ColorSequence.new{
-                            ColorSequenceKeypoint.new(0, value),
+                            ColorSequenceKeypoint.new(0, Color3.fromHSV(h, s, 1)),
                             ColorSequenceKeypoint.new(1, Color3.new(0, 0, 0))
                         }
 
