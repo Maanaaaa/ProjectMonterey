@@ -1,1 +1,1 @@
-loadstring(game:HttpGet('https://raw.soteria.rip/a769c3a48cc1962768bc53d3d1928bd4'))()
+loadstring(game:HttpGet("https://raw.soteria.rip/14c633e20bbf2488747cbd560cba5d6d"))()
