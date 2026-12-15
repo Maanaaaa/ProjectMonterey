@@ -493,20 +493,22 @@ function library:CreateWindow(title)
     addCorner(leftBar, UDim.new(0, 11), UDim.new(0, 11), UDim.new(0, 0), UDim.new(0, 11), UDim.new(0, 0))
     local gradient = addGradient(
         leftBar,
-        ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 42, 84)), ColorSequenceKeypoint.new(1, Color3.fromRGB(46, 38, 70))},
+        ColorSequence.new{ColorSequenceKeypoint.new(0, pallet.gradientTop), ColorSequenceKeypoint.new(1, pallet.gradientBottom)}, --ColorSequence.new{ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 42, 84)), ColorSequenceKeypoint.new(1, Color3.fromRGB(46, 38, 70))},
         90,
         true,
         true
     )
     local container = Instance.new('ScrollingFrame', leftBar)
-    container.Name = 'container'
+    container.AutomaticCanvasSize = Enum.AutomaticSize.Y
     container.BackgroundTransparency = 1
     container.BorderSizePixel = 0
+    container.CanvasSize = UDim2.fromScale(0, 0)
+    container.Name = 'container'
     container.Position = UDim2.fromOffset(9, 44)
-    container.Size = UDim2.new(0, 136, 1, -51)
     container.ScrollBarThickness = 7
     container.ScrollBarImageTransparency = 1
     container.ScrollingDirection = Enum.ScrollingDirection.Y
+    container.Size = UDim2.new(0, 136, 1, -51)
     local uiListLayout = addList(container, Enum.FillDirection.Vertical, UDim.new(0, 18))
     uiListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
     addPadding(container, UDim.new(0, 7))
@@ -811,9 +813,11 @@ function library:CreateWindow(title)
 
     function windowapi:CreateSection(args)
         local name = args.Name
+        local default = args.Expanded or true
         local sectionapi = {
-            Name = name,
             Buttons = {},
+            Expand = true,
+            Name = name,
             Tabs = {}
         }
         table.insert(windowapi.Sections, sectionapi)
@@ -848,7 +852,15 @@ function library:CreateWindow(title)
         addList(container)
         sectionapi.container = container
 
+        function sectionapi:Expand(bool)
+            bool = bool == nil and not section.Expanded or bool
+            section.Expanded = bool
+            container.Visible = bool
+            expandButton.Rotation = bool and 0 or 180
+        end
+
         library:setZIndex(section)
+        library:Clean(expandButton.MouseButton1Click:Connect(sectionapi.Expand))
 
         return sectionapi
     end
@@ -863,6 +875,7 @@ function library:CreateWindow(title)
         local iconSize = args.IconSize
         local tabapi = {
             Name = name,
+            Section = section,
             Selected = false,
             SelectedToggle = nil,
             Toggles = {}
@@ -930,7 +943,7 @@ function library:CreateWindow(title)
 
                 tabapi.container.Visible = false
                 tabapi.TabButton.BackgroundTransparency = 1
-                if tabapi.Name == name then
+                if tabapi.Name == name and tabapi.Section == section then
                     tabapi.Selected = bool
 
                     titleLabel.Text = bool and name or 'Project Monterey'

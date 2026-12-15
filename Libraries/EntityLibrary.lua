@@ -75,6 +75,7 @@ end
 
 function api.getCharacter(plr, timeout)
 	plr = plr or lplr
+	if plr.ClassName ~= 'Player' then return end
 	if typeof(plr) == 'Instance' and plr.ClassName == 'Model' then return plr end
 	if timeout then
 		local time = tick()
@@ -429,11 +430,13 @@ function api.addPlayer(character, plr)
 				table.insert(clearingConnections, plr.character.ChildAdded:Connect(function(child)
 					if child.ClassName == 'Tool' then
 						api.tool = child
+						api.toolAdded:Fire(child)
 					end
 				end))
 				table.insert(clearingConnections, plr.character.ChildRemoved:Connect(function(child)
 					if child.ClassName == 'Tool' then
 						api.tool = nil
+						api.toolRemoved:Fire(child)
 					end
 				end))
 
@@ -500,7 +503,7 @@ function api.addPlayer(character, plr)
 end
 
 function api.removePlayer(plrModel)
-	if not plrModel then return end
+	if not plrModel or not plrModel.Name then return end
 	local connections = api.connections[plrModel.Name]
 	if connections and #connections > 1 then
 		for _, connection in next, connections do
@@ -524,6 +527,8 @@ function api.init(self)
 
 	self.addConnections('characterAdded', self)
 	self.addConnections('characterRemoving', self)
+	self.addConnections('toolAdded', self)
+	self.addConnections('toolRemoved', self)
 	self.addConnections('playerAdded', self)
 	self.addConnections('playerRemoving', self)
 

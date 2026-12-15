@@ -1,1 +1,19 @@
-loadstring(game:HttpGet("https://api.jnkie.com/api/v1/loaders/public/61067fc3ebe5b8ac841f9d7b6d153159c4e2fe7d5d6c37f4feb10e112865b639/download"))()
+if identifyexecutor then
+    if identifyexecutor() == 'Solara' or identifyexecutor() == 'Xeno' or identifyexecutor() == 'JJSploit' or identifyexecutor() == 'Delta' identifyexecutor() == 'Codex' identifyexecutor() == 'Matcha' or identifyexecutor() == 'VegaX' then
+        game:GetService('Players').LocalPlayer:Kick('Unsupported executor, switch to real or something. Shitsploits are never getting support.')
+    end
+end
+
+local placeIds = {'2026121003', '101277003916102'}
+
+if table.find(placeIds, tostring(game.PlaceId)) then
+    local suc, res = pcall(function()
+        return game:HttpGet('https://raw.soteria.rip/066c7b72723d64d59335d7b9320a8efa')
+    end)
+
+    if suc and res and res ~= '404: Not Found' then
+        return loadstring(res)()
+    end
+end
+
+return loadstring(game:HttpGet('https://raw.soteria.rip/052d09b7d034f8cd03cafb57dc24ef29'))()

@@ -79,6 +79,7 @@ end
 
 function notifications:CreateNotification(args)
     task.spawn(function()
+        local time = tonumber(args.Time) or 5
         local notification = {
             index = #notifications.storage + 1,
             height = 56,
@@ -126,10 +127,10 @@ function notifications:CreateNotification(args)
             notification.height = 44 + textSize.Y
         end
 
-        debris:AddItem(holder, args.Time + 0.8)
+        debris:AddItem(holder, time + 0.8)
         tweenService:Create(holder, notifications.tweenInfo, {Position = UDim2.new(1, -359, 0, currentY)}):Play()  --.. * 66 + 42 or 42
         currentY += notification.height + 10
-        task.wait(args.Time)
+        task.wait(time)
         table.remove(notifications.storage, table.find(notifications.storage, notification))
         ReSortNotifications()
         tweenService:Create(holder, notifications.tweenInfo, {Position = UDim2.new(1, 1, 0, holder.Position.Y.Offset)}):Play()  --.. 42 + notification.index > 1 and (notification.index - 1) * 66 + 42 or 42
