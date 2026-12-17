@@ -1,5 +1,5 @@
 if identifyexecutor then
-    if identifyexecutor() == 'Solara' or identifyexecutor() == 'Xeno' or identifyexecutor() == 'JJSploit' or identifyexecutor() == 'Delta' identifyexecutor() == 'Codex' identifyexecutor() == 'Matcha' or identifyexecutor() == 'VegaX' then
+    if identifyexecutor() == 'Solara' or identifyexecutor() == 'Xeno' or identifyexecutor() == 'JJSploit' or identifyexecutor() == 'Delta' or identifyexecutor() == 'Codex' or identifyexecutor() == 'Matcha' or identifyexecutor() == 'VegaX' then
         game:GetService('Players').LocalPlayer:Kick('Unsupported executor, switch to real or something. Shitsploits are never getting support.')
     end
 end
