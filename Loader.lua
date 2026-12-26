@@ -1,10 +1,10 @@
 if identifyexecutor then
-    if identifyexecutor() == 'Solara' or identifyexecutor() == 'Xeno' or identifyexecutor() == 'JJSploit' or identifyexecutor() == 'Delta' or identifyexecutor() == 'Codex' or identifyexecutor() == 'Matcha' or identifyexecutor() == 'VegaX' then
+    if identifyexecutor() == 'Solara' or identifyexecutor() == 'JJSploit' or identifyexecutor() == 'Delta' or identifyexecutor() == 'Codex' or identifyexecutor() == 'Matcha' or identifyexecutor() == 'VegaX' then
         game:GetService('Players').LocalPlayer:Kick('Unsupported executor, switch to real or something. Shitsploits are never getting support.')
     end
 end
 
-local placeIds = {'2026121003', '101277003916102'}
+local placeIds = {'2026121003', '101277003916102', '136552669312905'}
 
 if table.find(placeIds, tostring(game.PlaceId)) then
     local suc, res = pcall(function()
