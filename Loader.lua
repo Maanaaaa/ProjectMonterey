@@ -4,7 +4,7 @@ if identifyexecutor then
     end
 end
 
-local placeIds = {'286090429', '101277003916102', '136552669312905'}
+local placeIds = {'286090429', '101277003916102', '136552669312905', '9872472334'}
 
 if table.find(placeIds, tostring(game.PlaceId)) then
     local suc, res = pcall(function()
